@@ -9,12 +9,12 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROYECTO = os.path.join(RAIZ, "MechaCombat.json")
 
 # Contrato de orden: Docs/02_ARCHITECTURE.md §3. Cambiarlo exige una decisión en Docs/08.
-MAPA = """Sistema_UI Mecha_Estadisticas Escenario_Base Opciones_Tactil Controles_Tactiles Sistema_Estados
-Combate_Jugador Combate_Armas Core_Enemigos Core_Disparo Core_Proyectiles Core_Dano Combate_Jefe Core_Animacion
-Combate_LockOn MotorMenus UI_HUD Sistema_Transiciones Sistema_Guardado Combate_Misiones Sistema_Encuentros
-Core_Spawn""".split()
-MENU = """Sistema_UI Mecha_Estadisticas Menu_HangarTienda Opciones_Tactil Menu_Titulo Sistema_Estados MotorMenus
-Sistema_Transiciones Sistema_Guardado""".split()
+MAPA = """Sistema_UI Mecha_Estadisticas Escenario_Base Opciones_Tactil Opciones_Audio
+Controles_Tactiles Sistema_Estados Combate_Jugador Combate_Armas Sistema_Navegacion Core_Enemigos Core_Disparo
+Core_Proyectiles Core_Dano Combate_Jefe Sistema_Efectos Sistema_Camara Core_Animacion Combate_LockOn MotorMenus UI_HUD Sistema_Transiciones Sistema_Guardado Combate_Misiones Sistema_Encuentros
+Core_Spawn Sistema_Sonido""".split()
+MENU = """Sistema_UI Mecha_Estadisticas Menu_HangarTienda Opciones_Tactil Opciones_Audio Menu_Titulo
+Sistema_Estados MotorMenus Sistema_Transiciones Sistema_Guardado Sistema_Sonido""".split()
 
 
 def valor(v):
@@ -88,8 +88,8 @@ def validar(p, raiz=RAIZ):
     for n, m in grupos.items():
         for o in m - set(objetos):
             exige(False, f"Grupo {n}: el objeto '{o}' no existe")
-    # E1-07 dejará un solo grupo; hasta entonces deben ser iguales
-    exige(grupos.get("Grp_Enemigos") == grupos.get("Grp_Unidades"), "Grp_Enemigos y Grp_Unidades tienen miembros distintos")
+    animaciones = {n: {a["name"] for a in o.get("animations", [])} for n, o in objetos.items()}
+    precarga = set()
     todos = set(objetos) | {o["name"] for l in p["layouts"] for o in l["objects"]}
     for l in p["layouts"] + p["externalLayouts"]:
         for o in {i["name"] for i in l["instances"]} - todos:
@@ -98,7 +98,14 @@ def validar(p, raiz=RAIZ):
         if tipo == "Create":
             exige(par[1] in todos | set(grupos), f"{donde}: crea '{par[1]}', que no existe")
         if tipo == "PlaySound":
-            exige(par[1] in recursos, f"{donde}: el sonido '{par[1]}' no es un recurso")
+            exige(donde == "Sistema_Sonido", f"{donde}: usa PlaySound; pide el sonido con Temporal.Sonido.Pide.<Nombre>")
+            precarga.add(par[1])
+        if par and par[0].startswith("Temporal.Sonido.Pide."):
+            exige(par[0].rsplit(".", 1)[1] in datos["Sonidos"], f"{donde}: pide '{par[0]}', que no existe en Datos.Sonidos")
+    archivos = {f"Sonidos.{i}": s["Archivo"] for i, s in datos["Sonidos"].items()} | {f"Musica.{i}": f for i, f in datos["Musica"].items()}
+    for i, f in archivos.items():
+        exige(f in recursos, f"{i}: '{f}' no es un recurso")
+        exige(f in precarga, f"{i}: falta la línea de precarga de '{f}' en Sistema_Sonido")
 
     # Identificadores entre datos
     def ref(donde, ident, tabla, vacio=False):
@@ -106,12 +113,17 @@ def validar(p, raiz=RAIZ):
 
     def enemigo(donde, tipo):
         ref(donde, tipo, "Enemigos")
-        exige("Enemigo_" + tipo in objetos, f"{donde}: no hay objeto 'Enemigo_{tipo}' que crear")
+        exige(tipo in animaciones["Enemigo"], f"{donde}: el objeto Enemigo no tiene la animación '{tipo}'")
 
     for i, a in datos["Armas"].items():
         ref(f"Armas.{i}.Proyectil", a["Proyectil"], "Proyectiles", vacio=a.get("Clase") == "Melee")
     for i, b in datos["Proyectiles"].items():
-        exige(b["Objeto"] in objetos, f"Proyectiles.{i}: el objeto '{b['Objeto']}' no existe")
+        exige(b["Animacion"] in animaciones.get(b["Objeto"], ()), f"Proyectiles.{i}: '{b['Objeto']}' no existe o no tiene la animación '{b['Animacion']}'")
+        exige(b["Sonido"] in datos["Sonidos"], f"Proyectiles.{i}: '{b['Sonido']}' no existe en Datos.Sonidos")
+        exige(b["TipoDano"] in g["ConfigGame"]["Dano"]["Tipos"], f"Proyectiles.{i}: tipo de daño '{b['TipoDano']}' desconocido")
+    for i, e in datos["Enemigos"].items():
+        ref(f"Enemigos.{i}.Proyectil", e["Proyectil"], "Proyectiles", vacio=e["AtaqueTipo"] not in ("Disparo", "Rafaga"))
+        exige(e["Animacion"] in animaciones["Enemigo"] | animaciones["Boss_Pieza"], f"Enemigos.{i}: no existe la animación '{e['Animacion']}'")
     ranuras = g["ConfigGame"]["Mecha"]["Slots"]
     for i, c in datos["Componentes"].items():
         exige(c["Tipo"] in ranuras.values(), f"Componentes.{i}: el tipo '{c['Tipo']}' no encaja en ninguna ranura")
@@ -125,6 +137,7 @@ def validar(p, raiz=RAIZ):
         ref(f"Misiones.{i}.Escenario", m["Escenario"], "Escenarios")
         ref(f"Misiones.{i}.Requiere", m["Requiere"], "Misiones", vacio=True)
         ref(f"Misiones.{i}.Jefe", m["Jefe"], "Jefes", vacio=True)
+        exige(m.get("Objetivo", {}).get("Tipo", "Eliminar") in ("Eliminar", "Sobrevivir", "Destruir"), f"Misiones.{i}: tipo de objetivo desconocido")
         for e in m.get("Encuentros", {}):
             ref(f"Misiones.{i}.Encuentros", e, "Encuentros")
         for k, r in m["Refuerzos"].items():
@@ -179,6 +192,8 @@ def autotest(p):
         ("recurso sin archivo", lambda q: q["resources"]["resources"][0].update(file="assets/no_existe.png"), "falta el archivo"),
         ("arma inexistente", lambda q: var(q, "Datos", "Componentes", "ARM_RIFLE_01", "Arma").update(value="RIFLE_99"), "'RIFLE_99' no existe"),
         ("jefe inexistente", lambda q: var(q, "Datos", "Misiones", "CT_06", "Jefe").update(value="Jefe_X"), "'Jefe_X' no existe"),
+        ("sonido inexistente", lambda q: var(q, "Datos", "Proyectiles", "MISIL", "Sonido").update(value="pium"), "'pium' no existe"),
+        ("objetivo desconocido", lambda q: var(q, "Datos", "Misiones", "CT_04", "Objetivo", "Tipo").update(value="Bailar"), "objetivo desconocido"),
         ("enemigo inexistente", lambda q: var(q, "Datos", "Misiones", "CT_02", "Refuerzos", "R1", "Tipo").update(value="Tanke"), "'Tanke' no existe"),
     ]
     fallos = 0

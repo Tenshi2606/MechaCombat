@@ -1,6 +1,6 @@
 # 07 — Protocolo de pruebas
 
-Tres niveles. Todo informe debe decir cuál se hizo. **Claude no puede ejecutar GDevelop**: el nivel 3 lo hace el usuario (o una sesión con el editor abierto) y se registra.
+Tres niveles. Todo informe debe decir cuál se hizo. Claude no puede abrir el editor, pero sí exportar el proyecto con el código fuente de GDevelop 5.6.288 y ejecutarlo en un navegador con entradas simuladas (**nivel 2b**, usado el 2026-12-24). El nivel 3 lo hace el usuario (o una sesión con el editor abierto) y se registra.
 
 ## Nivel 1 — Inspección estática
 Leer eventos/datos implicados y razonar el flujo. Sirve para detectar rutas mal escritas, contratos rotos, orden de Links.
@@ -13,7 +13,7 @@ Ejecutar tras cualquier edición del JSON: `python Herramientas/validar.py` cubr
 4. Recursos referenciados existen en disco.
 5. `Temporal` de `Esc_01` == `Temporal` de `Esc_02`.
 6. IDs referenciados en datos existen: `Misiones.Escenario`∈Escenarios, `Misiones.Requiere`∈Misiones, `Misiones.Jefe`∈Jefes, `Refuerzos/Encuentros.Tipo`∈Enemigos, `Componentes.Arma`∈Armas, `Armas.Proyectil`∈Proyectiles, `Perfil.Mecha.Equipo`∈Componentes del tipo correcto.
-7. Objetos de unidades: mismos miembros en `Grp_Enemigos` y `Grp_Unidades`.
+7. Todo enemigo citado tiene animación en el objeto `Enemigo`; todo sonido pedido existe en `Datos.Sonidos`, es un recurso y está en la precarga.
 8. Diff acotado: solo cambiaron los externos/datos previstos (comparar con la copia de seguridad).
 
 ## Nivel 3 — Prueba real en GDevelop
@@ -26,7 +26,20 @@ Ejecutar tras cualquier edición del JSON: `python Herramientas/validar.py` cubr
 6. Hangar: cambiar una pieza → entrar en combate → stats/HUD reflejan el cambio.
 7. Tienda: comprar una pieza → cerrar y reabrir la vista previa → la compra persiste.
 
-### Ruta E1-02: fases 3 y 4, y errores sospechados
+### Ruta corta de la entrega del 2026-12-24 (la pendiente)
+| # | Paso | Debe pasar |
+|---|---|---|
+| 1 | Abrir el proyecto y pulsar vista previa | Ningún aviso; suena música en el título |
+| 2 | Ganar `CT_01` | Aviso inicial, objetivo arriba a la derecha, resultados con rango y créditos |
+| 3 | Esconderse tras un muro | El enemigo deja de disparar y rodea el muro |
+| 4 | Pulsar `E` con daño | Cura 35 % y resta un kit |
+| 5 | `SIGUIENTE CONTRATO` y jugar `CT_04` | Oleadas con aviso y sirena; se gana al llegar a 0 |
+| 6 | Comprar y usar escopeta, plasma y lanzamisiles | Abanico, disparo de energía y misiles que persiguen al objetivo fijado |
+| 7 | `CT_05`, `CT_03` y `CT_06` | Generadores y jefes se destruyen y se cobra |
+| 8 | Opciones > Sonidos | Volúmenes y silencio cambian y se recuerdan al reabrir |
+| 9 | Móvil real | Botón REPARAR visible, sin tirones |
+
+### Ruta E1-02: fases 3 y 4, y errores sospechados (sustituida por la anterior; P1 a P5 corregidos)
 Desde `Menu`, con una ranura vacía. Anotar bien o mal en cada paso; si falla, qué se vio.
 
 | # | Paso | Debe pasar |
@@ -46,8 +59,8 @@ Desde `Menu`, con una ranura vacía. Anotar bien o mal en cada paso; si falla, q
 | Sistema | Prueba |
 |---|---|
 | Jefe | `CT_03` (requiere `CT_02`): cañones independientes, ventana vulnerable, fase 2 al 50 %, victoria al morir el núcleo |
-| Spawn/Refuerzos | `CT_02` (5 refuerzos por X/Y), `CT_04` (puntos válidos, inactivo `P_OFF` e inexistente `P_NOEXISTE` deben rechazarse sin romper) |
-| Encuentros | `CT_05`: Inicio, Tiempo y Dependencia; victoria solo al completar todos |
+| Spawn/Refuerzos | `CT_02` (5 refuerzos por X/Y), `PRUEBA_SPAWN` (puntos válidos, inactivo `P_OFF` e inexistente `P_NOEXISTE` deben rechazarse sin romper) |
+| Encuentros | `PRUEBA_ENCUENTROS` (poner su ID en `Escenario.Contrato`): Inicio, Tiempo y Dependencia; victoria solo al completar todos |
 | Guardado | borrar Storage, arrancar (valores por defecto), comprar/ganar, reiniciar, comprobar |
 | Táctil | Opciones → ACTIVADOS en PC; en móvil real con AUTO |
 | Rendimiento | Profiler en combate con máximo de enemigos (`MaxActivas` 20) y ráfagas |

@@ -18,19 +18,19 @@ Documento de entrada para cualquier sesión. Léelo entero (es corto) y después
 | `Docs/`, `AI_Workflow/`, `CLAUDE.md` | Documentación de trabajo | Sí, mantener al día |
 
 ## 3. Arquitectura en 6 líneas
-- 3 escenas: `Menu` (inicial), `Esc_01`, `Esc_02`. Toda la lógica vive en **24 eventos externos** enlazados por *Link*; las escenas de mapa solo enlazan.
-- **El orden de los Link es un contrato** (ver `Docs/02_ARCHITECTURE.md §3`). `Sistema_UI` primero, `Core_Spawn` último.
+- 3 escenas: `Menu` (inicial), `Esc_01`, `Esc_02`. Toda la lógica vive en **29 eventos externos** enlazados por *Link*; las escenas de mapa solo enlazan.
+- **El orden de los Link es un contrato** (ver `Docs/02_ARCHITECTURE.md §3`). `Sistema_UI` primero, `Core_Spawn` y `Sistema_Sonido` al final.
 - Comunicación entre sistemas por **colas/buses de variables** (`Temporal.Partida.Flujo.Solicitud`, `Temporal.Combate.Dano.Cola`, `Temporal.Disparo.Cola`, `Temporal.Spawn.Pendientes`…), no por llamadas directas.
 - Datos: `Datos` (catálogos, global), `Perfil` (persistente), `Temporal` (variable de **escena**, se reinicia al cambiar de escena), `ConfigGame` (parámetros), más `Escenario`, `Guardado`, `Textos`, `MenuData`.
-- Objetos todos **globales**. Grupos: `Grp_Enemigos`, `Grp_Unidades` (mismos miembros), `Grp_Combatientes`, `Grp_Proyectiles`.
+- Objetos todos **globales**. Grupos: `Grp_Enemigos` (`Enemigo`, `Boss_Pieza`), `Grp_Combatientes`, `Grp_Proyectiles`.
 - Hoja `00_LEEME_Arquitectura` (no enlazada) = documentación interna del propio JSON.
 
 ## 4. Reglas no negociables
 1. Cambios pequeños, verificables, reversibles. Nada de refactors masivos sin justificación y aprobación.
 2. No duplicar sistemas: buscar primero en `Docs/04_SYSTEMS_CATALOG.md`.
-3. Respetar contratos (`Docs/05_DATA_DICTIONARY.md §Contratos`). Nadie resta integridad fuera de `Core_Dano`, nadie crea enemigos fuera de `Core_Spawn`, nadie calcula stats fuera de `Mecha_Estadisticas`, nadie lee teclado/táctil fuera de `Combate_Jugador` (G1).
+3. Respetar contratos (`Docs/05_DATA_DICTIONARY.md §Contratos`). Nadie resta integridad fuera de `Core_Dano`, nadie crea enemigos fuera de `Core_Spawn`, nadie calcula stats fuera de `Mecha_Estadisticas`, nadie lee teclado/táctil fuera de `Combate_Jugador` (G1), nadie reproduce audio fuera de `Sistema_Sonido`, nadie mueve la cámara fuera de `Sistema_Camara`, nadie decide la victoria fuera de `Combate_Misiones` (G4).
 4. Valores de contenido en `Datos`, parámetros globales en `ConfigGame`. Nunca números mágicos importantes en eventos.
-5. Eventos nativos primero; JavaScript solo con razón técnica (hoy solo existe 1 bloque JS: lectura multitouch en `Controles_Tactiles`).
+5. Eventos nativos primero; JavaScript solo con razón técnica (4 bloques: multitáctil, navegación, efectos y sonido; contratos en `Docs/14_LIBRERIAS.md`).
 6. No inventar acciones/condiciones/expresiones de GDevelop. Verificar en `Docs/09_OFFICIAL_REFERENCES.md` o en el wiki; si no se puede, decirlo.
 7. JSON válido ≠ juego funcional. Nunca afirmar que se ejecutó el juego si no se hizo.
 
@@ -44,7 +44,7 @@ Documento de entrada para cualquier sesión. Léelo entero (es corto) y después
 
 ## 6. Convenciones de nombres (observadas en el proyecto)
 - Externos: `Core_*` (motores compartidos), `Combate_*` (gameplay), `Sistema_*` (flujo/infra), `UI_*`, `Menu_*`, `Escenario_Base`.
-- Objetos: `Jugador_Mecha`, `Enemigo_<Familia>`, `Boss_<Pieza>`, `HUD_*`, `Tactil*`, `Grp_*` para grupos.
+- Objetos: `Jugador_Mecha`, `Enemigo` y `Boss_Pieza` (únicos; el tipo es un dato), `HUD_*`, `Tactil*`, `Grp_*` para grupos.
 - IDs de datos: `CT_xx` misiones, `Esc_xx` escenarios, `ARM_/CAB_/NUC_/PIE_/GEN_/PRO_/SO_` componentes, `MAYUS_01` armas/proyectiles, `Jefe_*`.
 - Colas: clave `"<letra><N>"` (`H1`, `D1`, `S1`), contador `.Siguiente`/`.N`, bandera `.Hay`.
 - Textos de UI en `Textos.Activo.Btn_*` / `UI_*`. Sin tildes ni ñ en identificadores (`Dano`, `Canon`).
@@ -63,6 +63,7 @@ Documento de entrada para cualquier sesión. Léelo entero (es corto) y después
 | Plan detallado de sistemas base (alfa) | `Docs/10_PLAN_SISTEMAS_BASE.md` |
 | Cómo añadir jefes, piezas y contratos (solo datos) | `Docs/11_GUIA_CONTENIDO.md` |
 | Lo que aún no es escalable (deuda) | `Docs/12_DEUDA_ESCALABILIDAD.md` |
+| Librerías JavaScript | `Docs/14_LIBRERIAS.md` |
 | Cómo probar | `Docs/07_TESTING_PROTOCOL.md` |
 | Decisiones tomadas | `Docs/08_DECISIONS_LOG.md` |
 | Enlaces oficiales | `Docs/09_OFFICIAL_REFERENCES.md` |

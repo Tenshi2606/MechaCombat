@@ -94,6 +94,10 @@ La simulación de Lost Signal (`sim.js`) funciona porque su lógica está en Jav
 
 ## 5. Problemas y riesgos
 
+> **Estado 2026-12-24:** P1 a P7 corregidos y comprobados en el motor con entradas simuladas. Además se encontraron y corrigieron: P8, el mecha se quedaba pegado al girar junto a un muro; P9, `ToString` sobre variables de texto devolvía "0" (tintes, animaciones y nombres por datos no funcionaban); P10, los botones nunca se resaltaban al pasar el ratón.
+>
+> **Backlog:** hechas E1-03 a E1-07, E2-01, E2-03, E2-04, E2-05 y E3-01 a E3-06. De la Fase 4, hechas E4-01 y E4-05. **Pendientes:** prueba del usuario (ruta corta de `07`), E2-02, E3-07 (más patrones de jefe) y el resto de las fases 4 y 5.
+
 ### 5.1 Errores encontrados
 | # | Problema | Efecto | Nivel |
 |---|---|---|---|

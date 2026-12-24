@@ -20,6 +20,22 @@ Todo lo de abajo se edita en **Variables globales > Datos / MenuData** dentro de
 3. **Contrato en `Datos.Misiones.CT_xx`**: `Tipo = "Jefe"`, `Jefe = <ID>`, `Escenario`, `Requiere`, recompensas.
 4. **Botón en `MenuData.Contratos.Botones`**: copia uno y pon `Accion = Contrato_CT_xx`, `Clave = Btn_CT_xx`. El texto del botón se genera solo.
 
+## Añadir un enemigo
+1. Copia una entrada de `Datos.Enemigos` (`Asalto`, por ejemplo) con otro nombre.
+2. En el objeto `Enemigo`, añade una animación **con el mismo nombre** y escríbelo en `Animacion`. El dibujo mira a la derecha.
+3. Ataque: `AtaqueTipo` (Contacto, Disparo, Rafaga, Area, Ninguno) y `Proyectil` (clave de `Datos.Proyectiles`).
+4. Opcional: `ModDano.<TipoDano>` (0.5 = recibe 50 % más, -0.4 = 40 % menos) y `Debilidad`, el texto que enseña el HUD al fijarlo.
+
+## Añadir un arma de fuego
+1. Copia una entrada de `Datos.Armas`. `NumDisparos` y `Dispersion` (grados entre disparos) hacen abanicos; `Proyectil` decide aspecto, tipo de daño, sonido, `Explosion` (radio) y `Giro` (guiado, necesita objetivo fijado).
+2. Crea su pieza en `Datos.Componentes` (`Tipo = "Brazo"`, `Arma`, `Precio`) y añádela con 0 en `Perfil.Inventario.Componentes`.
+
+## Añadir una misión
+En `Datos.Misiones.CT_xx`: `Objetivo.Tipo` = `Eliminar`, `Sobrevivir` (con `Tiempo` en segundos) o `Destruir` (unidades con `Objetivo = 1`, como `Generador`). Unidades: `Refuerzos` (desde el inicio) o `Encuentros` (oleadas; ver `Datos.Encuentros.Oleada_1`). `SinColocados = 1` retira las del mapa. Después, el botón (paso 4 de los jefes).
+
+## Añadir un sonido
+Archivo en `assets/`, recurso en el proyecto, entrada en `Datos.Sonidos`, y una línea en `Sistema_Sonido` grupo 2 (precarga). Para que suene: `Temporal.Sonido.Pide.<Nombre> = 1`.
+
 ## Añadir un arma cuerpo a cuerpo
 1. Copia `Datos.Armas.ESPADA_LASER_01`. Campos: `Clase = "Melee"`, `Dano`, `Impacto` (rompe estabilidad), `Alcance` (radio del tajo), `Arco` (grados), `Cadencia` (s entre tajos), `CostoEnergia`, `EmbestidaVel`, `EmbestidaDuracion`, `Recuperacion`.
 2. Crea su pieza en `Datos.Componentes` (copia `ARM_ESPADA_LASER_01`, `Tipo = "Brazo"`, `Arma = <ID>`, `Precio` > 0 para venderla).
@@ -32,5 +48,5 @@ Cualquier campo nuevo se lee directo de `Datos.Armas[Melee.Arma]` en `Combate_Ar
 - Las piezas (`Mod_VelocidadBoost`, etc.) modifican Quick Boost y Assault Boost a la vez.
 
 ## Límites conocidos
-- Todas las piezas usan el mismo sprite (`Boss_Pieza`); se distinguen por escala y tinte. Para aspecto propio habría que añadir animaciones al objeto y un campo de datos que las elija.
-- Armas del jugador: `NumDisparos` y `Dispersion` solo funcionan en enemigos; no crear escopetas para el jugador todavía.
+- Las piezas de jefe eligen su dibujo con `Animacion` (animaciones `Jefe_*` del objeto `Boss_Pieza`) y su color con `Tinte`.
+- Al terminar, pasar `python Herramientas/validar.py`.

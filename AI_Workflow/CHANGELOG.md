@@ -3,6 +3,8 @@
 Una línea por cambio relevante, la más reciente arriba. Formato: `AAAA-MM-DD · tipo · descripción · archivos/sistemas · validación (N1/N2/N3)`.
 
 ## Registro
+- 2026-12-24 · juego · Fases 1 a 3 del plan: 10 errores corregidos (P1 a P10), enemigo único por datos (9 tipos), visión y rutas, 3 armas nuevas, daño por tipo, objetivos de misión y oleadas (`CT_04`, `CT_05` nuevas), resultados con rango, kits de reparación, HUD nuevo, sonido con música, efectos y cámara. `MechaCombat.json`, `assets/`, `Herramientas/validar.py`, `Docs/`. · N2 sin errores y ejecución en el motor real con entradas simuladas; **falta N3 del usuario**
+- 2026-12-24 · repo · `.autosave` y copias `backup-*` dejan de estar en Git (siguen en el disco)
 - 2026-12-24 · docs · E1-02: ruta de prueba de fases 3 y 4 en `Docs/07`. **Pendiente de que el usuario la ejecute.**
 - 2026-12-24 · herramientas · E1-01: `Herramientas/validar.py` (Links y su orden, `Temporal`, recursos, objetos, IDs) y `.gitignore`. Plan aprobado: D-017 a D-024 vigentes. Corregido en `Docs/02` el orden de Links de `Menu`. `MechaCombat.json` sin cambios. · N2 sin errores; 7 de 7 roturas detectadas
 - 2026-12-24 · docs · Fase 0 de la evolución integral: auditoría comparada con Lost Signal, arquitectura objetivo, roadmap y backlog en `Docs/13_AUDITORIA_Y_PLAN.md` (propuesta). Punteros en `CLAUDE.md`, `06` y `08`. **Ningún archivo del juego modificado.** · N1

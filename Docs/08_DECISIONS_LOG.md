@@ -24,3 +24,15 @@ Las decisiones D-001…D-012 son **anteriores a la Fase 0**: se reconstruyen a p
 
 ## D-017 a D-024 (vigentes, aprobadas por el usuario el 2026-12-24)
 Decisión y motivo de cada una en `13_AUDITORIA_Y_PLAN.md` §7. D-020 reemplaza a D-014. D-022: el usuario creó el repositorio y su remoto en GitHub.
+
+## D-025 a D-030 (2026-12-24, vigentes; tomadas con libertad dada por el usuario)
+| ID | Decisión | Motivo |
+|---|---|---|
+| D-025 | `Combate_Misiones` G4 es el único que decide la victoria, según `Objetivo.Tipo` | Antes estaba en `Combate_Jugador` y solo servía para "mata a todos" |
+| D-026 | `Core_Spawn` deja de ser el último enlace: `Sistema_Sonido` va detrás | Recoge los sonidos pedidos en el mismo fotograma; no cambia el juego |
+| D-027 | Los efectos observan el estado; nadie se los pide | Un arma o enemigo nuevo tiene efectos sin tocar eventos |
+| D-028 | Resistencias como delta en `ModDano` (0 = normal) | Una entrada que falta vale 0, así que solo se escribe lo distinto |
+| D-029 | La alerta de un enemigo es permanente | Más simple y legible que olvidar al jugador; el alcance de detección baja para compensar |
+| D-030 | 3 kits de reparación por misión (`E`) | El daño recibido no tenía respuesta; es el recurso de Armored Core 6 |
+
+D-015 (grupos duplicados) queda resuelta: solo existe `Grp_Enemigos`.
