@@ -1,0 +1,26 @@
+# 08 — Registro de decisiones
+
+Formato: ID · Fecha · Decisión · Motivo · Alternativas descartadas · Sistemas · Estado (vigente / reemplazada / pendiente).
+Las decisiones D-001…D-012 son **anteriores a la Fase 0**: se reconstruyen a partir del proyecto y de sus comentarios internos; su fecha exacta se desconoce.
+
+| ID | Fecha | Decisión | Motivo | Alternativas descartadas | Sistemas | Estado |
+|---|---|---|---|---|---|---|
+| D-001 | ≤2026-12-09 | Toda la lógica en eventos externos; escenas solo enlazan | Reutilizar entre mapas; nuevo mapa = duplicar escena | Lógica en cada escena | Todos | vigente |
+| D-002 | ≤2026-12-09 | Orden de Links fijo; `Sistema_UI` primero, `Core_Spawn` último | Los buses se consumen en el mismo fotograma | Unir externos (cambiaría el orden de evaluación) | Todos | vigente |
+| D-003 | ≤2026-12-09 | Comunicación por colas/buses de variables | Bajo acoplamiento con eventos nativos | Lógica cruzada directa | Core_*, Sistema_* | vigente |
+| D-004 | ≤2026-12-09 | Separación `Datos`/`Perfil`/`Temporal`/`ConfigGame` | Separar definiciones, progreso, sesión y parámetros | Variables mezcladas | Todos | vigente |
+| D-005 | ≤2026-12-09 | `Temporal` es variable de escena, no global | Se reinicia sola en cada escena | Global con reseteo manual | Todos | vigente (riesgo: duplicación por escena) |
+| D-006 | ≤2026-12-09 | Objetos todos globales | Duplicar escena no copia objetos | Objetos por escena | Escenas | vigente |
+| D-007 | ≤2026-12-09 | `Core_Dano` único que resta integridad | Invulnerabilidad, multiplicadores y muerte en un solo lugar | Cada atacante resta vida | Core_Dano + atacantes | vigente |
+| D-008 | ≤2026-12-09 | `Core_Spawn` único creador de enemigos, con una rama `Create` por tipo | Límites y registro de origen centralizados | Crear en cada sistema | Core_Spawn, Misiones, Encuentros | vigente (ver D-014) |
+| D-009 | ≤2026-12-09 | `Mecha_Estadisticas` único cálculo de stats; fórmula aditiva con límites y penalización por peso | Evitar stats divergentes | Cálculo por sistema | Mecha_Estadisticas | vigente |
+| D-010 | ≤2026-12-09 | Entrada unificada PC+táctil en `Combate_Jugador` G1 | Ningún sistema lee teclado/táctil directamente | Lectura dispersa | Combate_*, Controles_Tactiles | vigente |
+| D-011 | ≤2026-12-09 | JS solo para multitouch | Lectura multitouch no cubierta de forma práctica por eventos | Eventos táctiles nativos | Controles_Tactiles | vigente; [?] revisar si hay alternativa nativa suficiente |
+| D-012 | ≤2026-12-09 | Guardado solo del `Perfil`, formato versionado v1 con validación al cargar | Compatibilidad y robustez | Guardar estado completo | Sistema_Guardado | vigente |
+| D-013 | 2026-12-11 | Documentación de trabajo en `CLAUDE.md`, `Docs/`, `AI_Workflow/`; `Documentacion/Claude.MD.txt` se conserva como histórico | Pedido de la Fase 0; no sobrescribir el brief | Reescribir `Documentacion/` | Docs | vigente |
+| D-014 | 2026-12-11 | `CreateByName` existe en GDevelop; **no** se migra Core_Spawn por ahora | La rama por tipo funciona; migrar solo si añadir tipos se vuelve costoso | Migrar ya | Core_Spawn | pendiente |
+| D-016 | 2026-12-11 | 3 ranuras (`Guardado.Ranura`, 0 = ninguna), claves Storage `Ranura_N`; carga al elegir ranura, no al arrancar; Perfil restaurado desde `Guardado.PerfilInicial` (JSON de `ToJSON(Perfil)` tomado una vez) antes de aplicar la ranura. Audio y opciones táctiles van DENTRO de cada ranura | Mínimo cambio sobre el formato v1 sin bump de versión; `JSONToVariableStructure` reconstruye la variable (verificado en GDJS `variable.ts`) | Clave `Opciones` global separada (más eventos de guardado); OPCIONES en el título | Sistema_Guardado, Menu_Titulo, Menu | vigente |
+| D-015 | 2026-12-11 | Grupos `Grp_Enemigos` / `Grp_Unidades` duplicados | Migración a medias detectada | — | Grupos | pendiente (Fase 1.2) |
+
+## Propuestas pendientes de aprobación (2026-12-24)
+D-017 a D-024, con su motivo, en `13_AUDITORIA_Y_PLAN.md` §7. No están vigentes hasta que el usuario las apruebe; entonces se copian a la tabla.

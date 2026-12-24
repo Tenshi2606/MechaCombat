@@ -1,0 +1,81 @@
+# CLAUDE.md — Mecha Combat (GDevelop)
+
+Documento de entrada para cualquier sesión. Léelo entero (es corto) y después abre **solo** el documento que la tarea necesite.
+
+## 1. Proyecto
+- Juego 2D top-down de combate de mechas, por misiones, con ensamblaje de piezas. Referencia: Armored Core VI (filosofía, no copia).
+- Motor: **GDevelop 5.6, build 288** (`MechaCombat.json` → `gdVersion`). PC primero, móvil (Android) después.
+- Estado: prototipo jugable avanzado (pre-alfa). Menú: `Titulo` → `Ranuras` (3) → `Principal` (Fase 2, 2026-12-11). Detalle → `Docs/00_PROJECT_OVERVIEW.md`.
+
+## 2. Archivos
+| Ruta | Qué es | ¿Tocar? |
+|---|---|---|
+| `MechaCombat.json` | Proyecto real (fuente de verdad) | Solo en tareas de implementación aprobadas |
+| `MechaCombat.json.autosave` | Autoguardado del editor (más antiguo) | **Nunca** editar ni usar como fuente |
+| `assets/` | Sprites y sonidos placeholder | No reorganizar |
+| `Documentacion/Claude.MD.txt` | Brief de diseño original del usuario (visión, reglas) | Solo lectura; histórico |
+| `Docs/`, `AI_Workflow/`, `CLAUDE.md` | Documentación de trabajo | Sí, mantener al día |
+
+## 3. Arquitectura en 6 líneas
+- 3 escenas: `Menu` (inicial), `Esc_01`, `Esc_02`. Toda la lógica vive en **24 eventos externos** enlazados por *Link*; las escenas de mapa solo enlazan.
+- **El orden de los Link es un contrato** (ver `Docs/02_ARCHITECTURE.md §3`). `Sistema_UI` primero, `Core_Spawn` último.
+- Comunicación entre sistemas por **colas/buses de variables** (`Temporal.Partida.Flujo.Solicitud`, `Temporal.Combate.Dano.Cola`, `Temporal.Disparo.Cola`, `Temporal.Spawn.Pendientes`…), no por llamadas directas.
+- Datos: `Datos` (catálogos, global), `Perfil` (persistente), `Temporal` (variable de **escena**, se reinicia al cambiar de escena), `ConfigGame` (parámetros), más `Escenario`, `Guardado`, `Textos`, `MenuData`.
+- Objetos todos **globales**. Grupos: `Grp_Enemigos`, `Grp_Unidades` (mismos miembros), `Grp_Combatientes`, `Grp_Proyectiles`.
+- Hoja `00_LEEME_Arquitectura` (no enlazada) = documentación interna del propio JSON.
+
+## 4. Reglas no negociables
+1. Cambios pequeños, verificables, reversibles. Nada de refactors masivos sin justificación y aprobación.
+2. No duplicar sistemas: buscar primero en `Docs/04_SYSTEMS_CATALOG.md`.
+3. Respetar contratos (`Docs/05_DATA_DICTIONARY.md §Contratos`). Nadie resta integridad fuera de `Core_Dano`, nadie crea enemigos fuera de `Core_Spawn`, nadie calcula stats fuera de `Mecha_Estadisticas`, nadie lee teclado/táctil fuera de `Combate_Jugador` (G1).
+4. Valores de contenido en `Datos`, parámetros globales en `ConfigGame`. Nunca números mágicos importantes en eventos.
+5. Eventos nativos primero; JavaScript solo con razón técnica (hoy solo existe 1 bloque JS: lectura multitouch en `Controles_Tactiles`).
+6. No inventar acciones/condiciones/expresiones de GDevelop. Verificar en `Docs/09_OFFICIAL_REFERENCES.md` o en el wiki; si no se puede, decirlo.
+7. JSON válido ≠ juego funcional. Nunca afirmar que se ejecutó el juego si no se hizo.
+
+## 5. Reglas para modificar `MechaCombat.json`
+- Hacer **copia de seguridad** antes (`MechaCombat.backup-AAAAMMDD-HHMM.json`) y cerrar GDevelop o avisar al usuario (el editor puede sobrescribir el archivo).
+- Editar con script (Python/`jq`) que cargue y vuelva a escribir el JSON; nunca a mano en bloque. Conservar `indent` y codificación UTF-8.
+- No renombrar objetos, variables, externos ni grupos (las rutas se referencian por texto).
+- Insertar eventos en el externo responsable, respetando su numeración de grupos y su cabecera `# EXTERNO …`. Si cambia la responsabilidad o los datos usados, actualizar la cabecera.
+- Variables nuevas: declararlas (global o de escena) **en `Esc_01` y `Esc_02` a la vez** si van en `Temporal`.
+- Tras editar: validación estática (`AI_Workflow/WORK_PROTOCOL.md §Validación`) + lista de pruebas manuales.
+
+## 6. Convenciones de nombres (observadas en el proyecto)
+- Externos: `Core_*` (motores compartidos), `Combate_*` (gameplay), `Sistema_*` (flujo/infra), `UI_*`, `Menu_*`, `Escenario_Base`.
+- Objetos: `Jugador_Mecha`, `Enemigo_<Familia>`, `Boss_<Pieza>`, `HUD_*`, `Tactil*`, `Grp_*` para grupos.
+- IDs de datos: `CT_xx` misiones, `Esc_xx` escenarios, `ARM_/CAB_/NUC_/PIE_/GEN_/PRO_/SO_` componentes, `MAYUS_01` armas/proyectiles, `Jefe_*`.
+- Colas: clave `"<letra><N>"` (`H1`, `D1`, `S1`), contador `.Siguiente`/`.N`, bandera `.Hay`.
+- Textos de UI en `Textos.Activo.Btn_*` / `UI_*`. Sin tildes ni ñ en identificadores (`Dano`, `Canon`).
+
+## 7. Documentos
+| Necesito… | Abrir |
+|---|---|
+| Visión y estado | `Docs/00_PROJECT_OVERVIEW.md` |
+| Diseño de juego (confirmado vs. idea) | `Docs/01_GAME_DESIGN.md` |
+| Orden de ejecución, flujos, contratos | `Docs/02_ARCHITECTURE.md` |
+| Reglas del motor | `Docs/03_GDEVELOP_RULES.md` |
+| Qué sistema hace qué y su estado | `Docs/04_SYSTEMS_CATALOG.md` |
+| Variables y estructuras | `Docs/05_DATA_DICTIONARY.md` |
+| **Plan vigente, backlog y auditoría** (propuesto, sin aprobar) | `Docs/13_AUDITORIA_Y_PLAN.md` |
+| Fases y dependencias (histórico) | `Docs/06_ROADMAP.md` |
+| Plan detallado de sistemas base (alfa) | `Docs/10_PLAN_SISTEMAS_BASE.md` |
+| Cómo añadir jefes, piezas y contratos (solo datos) | `Docs/11_GUIA_CONTENIDO.md` |
+| Lo que aún no es escalable (deuda) | `Docs/12_DEUDA_ESCALABILIDAD.md` |
+| Cómo probar | `Docs/07_TESTING_PROTOCOL.md` |
+| Decisiones tomadas | `Docs/08_DECISIONS_LOG.md` |
+| Enlaces oficiales | `Docs/09_OFFICIAL_REFERENCES.md` |
+| Cómo trabajar / ahorrar tokens / pedir tareas | `AI_Workflow/*.md` |
+
+## 8. Skills
+- **gdevelop-expert**: úsala en toda tarea técnica de GDevelop (sintaxis, picking, JSON). Abre solo la referencia que toque.
+- **ponytail** (nivel `full`): en implementación/corrección. Cambio mínimo completo; cerrar con qué no se comprobó.
+- **caveman**: solo si el usuario la pide. Afecta al estilo de respuesta, no a la lectura de archivos. Nunca en documentación ni en informes de entrega.
+Detalle y conflictos → `AI_Workflow/TOKEN_EFFICIENCY.md §Skills`.
+
+## 9. Protocolos (resumen; detalle en `AI_Workflow/WORK_PROTOCOL.md`)
+- **Flujo:** leer CLAUDE.md → acotar tarea → abrir solo docs pertinentes → inspeccionar solo los externos implicados → comprobar contratos/orden → plan breve si el cambio es importante → cambio mínimo → validar → actualizar docs → `AI_Workflow/CHANGELOG.md` → informe corto.
+- **Tokens:** no leer el JSON entero (≈2 MB); extraer por externo/objeto/variable con script. No pegar JSON en respuestas. Confiar en los docs vigentes; reauditar solo lo que la tarea toca.
+- **Validación:** distinguir siempre (1) inspección estática, (2) validación estructural (JSON parsea, referencias existen), (3) prueba real en GDevelop (solo el usuario o una sesión con el editor).
+- **Continuidad:** al terminar, actualizar el estado en `04_SYSTEMS_CATALOG.md`, decisiones en `08_DECISIONS_LOG.md` y una línea en `CHANGELOG.md`. Si el JSON cambió desde la última auditoría (fecha/tamaño), revisar solo los externos afectados.
+- **Idioma:** español, técnico y conciso.

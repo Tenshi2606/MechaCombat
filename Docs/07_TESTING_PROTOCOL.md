@@ -1,0 +1,49 @@
+# 07 — Protocolo de pruebas
+
+Tres niveles. Todo informe debe decir cuál se hizo. **Claude no puede ejecutar GDevelop**: el nivel 3 lo hace el usuario (o una sesión con el editor abierto) y se registra.
+
+## Nivel 1 — Inspección estática
+Leer eventos/datos implicados y razonar el flujo. Sirve para detectar rutas mal escritas, contratos rotos, orden de Links.
+
+## Nivel 2 — Validación estructural (script, sin abrir GDevelop)
+Ejecutar tras cualquier edición del JSON:
+1. El JSON parsea (`python3 -c "import json;json.load(open('MechaCombat.json',encoding='utf-8'))"`).
+2. Cada Link apunta a un externo existente; el orden de Links de `Esc_01` y `Esc_02` sigue igual a `02_ARCHITECTURE.md §3` (salvo cambio registrado).
+3. Todo objeto referenciado en eventos existe (global, de escena o grupo).
+4. Recursos referenciados existen en disco.
+5. `Temporal` de `Esc_01` == `Temporal` de `Esc_02`.
+6. IDs referenciados en datos existen: `Misiones.Escenario`∈Escenarios, `Misiones.Requiere`∈Misiones, `Misiones.Jefe`∈Jefes, `Refuerzos/Encuentros.Tipo`∈Enemigos, `Componentes.Arma`∈Armas, `Armas.Proyectil`∈Proyectiles, `Perfil.Mecha.Equipo`∈Componentes del tipo correcto.
+7. Objetos de unidades: mismos miembros en `Grp_Enemigos` y `Grp_Unidades`.
+8. Diff acotado: solo cambiaron los externos/datos previstos (comparar con la copia de seguridad).
+
+## Nivel 3 — Prueba real en GDevelop
+### Prueba de humo (cada cambio que toque combate o flujo)
+1. Abrir el proyecto: sin errores ni diagnósticos nuevos en el editor.
+2. Vista previa desde `Menu`: botones responden, sonido de click.
+3. Contratos → `CT_01` → fundido → combate en `Esc_01`. Mover (WASD), apuntar, disparar ambas armas, boost (Espacio), lock-on (Q), pausa (Esc/P) y continuar.
+4. Eliminar todos los enemigos → Victoria → recompensa sumada en el menú.
+5. Recibir daño hasta morir → Derrota → Reintentar.
+6. Hangar: cambiar una pieza → entrar en combate → stats/HUD reflejan el cambio.
+7. Tienda: comprar una pieza → cerrar y reabrir la vista previa → la compra persiste.
+
+### Pruebas de integración por sistema
+| Sistema | Prueba |
+|---|---|
+| Jefe | `CT_03` (requiere `CT_02`): cañones independientes, ventana vulnerable, fase 2 al 50 %, victoria al morir el núcleo |
+| Spawn/Refuerzos | `CT_02` (5 refuerzos por X/Y), `CT_04` (puntos válidos, inactivo `P_OFF` e inexistente `P_NOEXISTE` deben rechazarse sin romper) |
+| Encuentros | `CT_05`: Inicio, Tiempo y Dependencia; victoria solo al completar todos |
+| Guardado | borrar Storage, arrancar (valores por defecto), comprar/ganar, reiniciar, comprobar |
+| Táctil | Opciones → ACTIVADOS en PC; en móvil real con AUTO |
+| Rendimiento | Profiler en combate con máximo de enemigos (`MaxActivas` 20) y ráfagas |
+
+### Regresiones
+Tras cambiar un sistema, repetir la humo + la fila de la tabla de cada sistema que **consuma** sus salidas (ver contratos en `05_DATA_DICTIONARY.md`).
+
+## Criterios de aceptación de una tarea
+- Nivel 2 completo sin fallos.
+- Lista concreta de pruebas de nivel 3 entregada al usuario.
+- La tarea se marca "verificada en GDevelop" solo cuando el usuario confirma el nivel 3.
+- Documentación afectada actualizada.
+
+## Registro de errores
+Añadir en `AI_Workflow/CHANGELOG.md` bajo "Errores conocidos" con: ID `BUG-NNN`, fecha, pasos para reproducir, resultado esperado/obtenido, sistema, nivel en que se detectó, estado (abierto/corregido/no reproducible).
