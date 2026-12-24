@@ -1,0 +1,7 @@
+# Autoguardado del editor de GDevelop
+*.autosave
+# Copias manuales anteriores a Git
+MechaCombat.backup-*.json
+# Copia de referencia de otro proyecto, con su propio repositorio
+/Lost Signal/
+__pycache__/

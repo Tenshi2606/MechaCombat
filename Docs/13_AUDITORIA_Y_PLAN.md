@@ -1,6 +1,6 @@
 # 13 · Auditoría comparativa y plan de evolución (Fase 0)
 
-Fecha: 2026-12-24. Estado: **propuesta, pendiente de aprobación del usuario**. No se ha modificado ningún archivo del juego.
+Fecha: 2026-12-24. Estado: **aprobado por el usuario el 2026-12-24**. Las secciones 1 a 5 describen el proyecto en esa fecha.
 
 **Alcance de la evidencia.** Todo sale de leer el JSON (GDevelop 5.6 build 288) y los documentos, más scripts de solo lectura. Nada se ha ejecutado en GDevelop. Cada problema indica su nivel: **[L]** leído en los eventos, **[H]** hipótesis que hay que reproducir en el motor.
 
@@ -194,7 +194,7 @@ Tamaño: S (un cambio localizado), M (un sistema), L (varias entregas). Niveles 
 ### Fase 1
 | ID | Tarea y alcance | Aceptación | Prueba | Tam. |
 |---|---|---|---|---|
-| **E1-01** | Git local, `.gitignore` y `Herramientas/validar.py`. No toca el juego | Ver §10 | Validador sobre el JSON real y sobre una copia rota | S |
+| **E1-01** (hecha; ver CHANGELOG) | Git local, `.gitignore` y `Herramientas/validar.py`. No toca el juego | Ver §10 | Validador sobre el JSON real y sobre una copia rota | S |
 | E1-02 | Prueba N3 de fases 3 y 4, con ruta corta escrita | Cada paso marcado bien o mal | Usuario en GDevelop | S |
 | E1-03 | P1 y P5 en `Core_Proyectiles` | Una bala, un impacto | Dos enemigos solapados; enemigo pegado a muro | S |
 | E1-04 | P4 en `Core_Dano`/`Sistema_Estados` | Morir siempre lleva a Derrota | Morir pulsando Pausa, teclado y táctil | S |
@@ -226,6 +226,8 @@ Tamaño: S (un cambio localizado), M (un sistema), L (varias entregas). Niveles 
 E4-01 resultados y siguiente misión · E4-02 hangar con comparación · E4-03 economía y desbloqueos · E4-04 HUD y textos por datos · E4-05 volúmenes, música y ambiente · E4-06 controles reasignables y opciones gráficas · E4-07 tutorial. E5-01 medición en Android · E5-02 equilibrio · E5-03 arte · E5-04 regresión integral · E5-05 guías finales.
 
 ## 10. Primera tarea recomendada: E1-01
+
+**Hecha el 2026-12-24.** Dos diferencias con lo previsto: el usuario ya había creado el repositorio y su remoto, y las copias `backup-*` y el `.autosave` quedaron en su primer commit, así que `.gitignore` solo evita añadir otras nuevas.
 
 **Alcance.** Solo archivos nuevos: `.gitignore`, `Herramientas/validar.py` y el repositorio local. `MechaCombat.json` no cambia.
 

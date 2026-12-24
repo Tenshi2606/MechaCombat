@@ -1,6 +1,6 @@
 # 06 — Roadmap (fases y dependencias)
 
-**Histórico.** Propuesta de plan que lo sustituye (2026-12-24, pendiente de aprobación): `13_AUDITORIA_Y_PLAN.md` §8-9. Plan anterior: `10_PLAN_SISTEMAS_BASE.md`.
+**Histórico.** Plan que lo sustituye (aprobado 2026-12-24): `13_AUDITORIA_Y_PLAN.md` §8-9. Plan anterior: `10_PLAN_SISTEMAS_BASE.md`.
 
 Sin fechas ni prioridades definitivas: el orden dentro de cada fase lo decide el usuario. `→` = depende de.
 

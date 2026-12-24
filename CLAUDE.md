@@ -14,6 +14,7 @@ Documento de entrada para cualquier sesión. Léelo entero (es corto) y después
 | `MechaCombat.json.autosave` | Autoguardado del editor (más antiguo) | **Nunca** editar ni usar como fuente |
 | `assets/` | Sprites y sonidos placeholder | No reorganizar |
 | `Documentacion/Claude.MD.txt` | Brief de diseño original del usuario (visión, reglas) | Solo lectura; histórico |
+| `Herramientas/validar.py` | Validador estático (solo lee) | Ampliar al añadir reglas o datos nuevos |
 | `Docs/`, `AI_Workflow/`, `CLAUDE.md` | Documentación de trabajo | Sí, mantener al día |
 
 ## 3. Arquitectura en 6 líneas
@@ -34,12 +35,12 @@ Documento de entrada para cualquier sesión. Léelo entero (es corto) y después
 7. JSON válido ≠ juego funcional. Nunca afirmar que se ejecutó el juego si no se hizo.
 
 ## 5. Reglas para modificar `MechaCombat.json`
-- Hacer **copia de seguridad** antes (`MechaCombat.backup-AAAAMMDD-HHMM.json`) y cerrar GDevelop o avisar al usuario (el editor puede sobrescribir el archivo).
+- Git es la copia de seguridad: antes de editar, `git status` limpio o el usuario avisado de sus cambios pendientes. Cerrar GDevelop o avisar al usuario (el editor puede sobrescribir el archivo).
 - Editar con script (Python/`jq`) que cargue y vuelva a escribir el JSON; nunca a mano en bloque. Conservar `indent` y codificación UTF-8.
 - No renombrar objetos, variables, externos ni grupos (las rutas se referencian por texto).
 - Insertar eventos en el externo responsable, respetando su numeración de grupos y su cabecera `# EXTERNO …`. Si cambia la responsabilidad o los datos usados, actualizar la cabecera.
 - Variables nuevas: declararlas (global o de escena) **en `Esc_01` y `Esc_02` a la vez** si van en `Temporal`.
-- Tras editar: validación estática (`AI_Workflow/WORK_PROTOCOL.md §Validación`) + lista de pruebas manuales.
+- Tras editar: `python Herramientas/validar.py` sin errores + lista de pruebas manuales.
 
 ## 6. Convenciones de nombres (observadas en el proyecto)
 - Externos: `Core_*` (motores compartidos), `Combate_*` (gameplay), `Sistema_*` (flujo/infra), `UI_*`, `Menu_*`, `Escenario_Base`.
@@ -57,7 +58,7 @@ Documento de entrada para cualquier sesión. Léelo entero (es corto) y después
 | Reglas del motor | `Docs/03_GDEVELOP_RULES.md` |
 | Qué sistema hace qué y su estado | `Docs/04_SYSTEMS_CATALOG.md` |
 | Variables y estructuras | `Docs/05_DATA_DICTIONARY.md` |
-| **Plan vigente, backlog y auditoría** (propuesto, sin aprobar) | `Docs/13_AUDITORIA_Y_PLAN.md` |
+| **Plan vigente, backlog y auditoría** | `Docs/13_AUDITORIA_Y_PLAN.md` |
 | Fases y dependencias (histórico) | `Docs/06_ROADMAP.md` |
 | Plan detallado de sistemas base (alfa) | `Docs/10_PLAN_SISTEMAS_BASE.md` |
 | Cómo añadir jefes, piezas y contratos (solo datos) | `Docs/11_GUIA_CONTENIDO.md` |

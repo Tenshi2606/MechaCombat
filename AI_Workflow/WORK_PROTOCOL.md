@@ -7,8 +7,8 @@
 4. Inspeccionar solo los externos/objetos/variables implicados (`TOKEN_EFFICIENCY.md §Comandos`).
 5. Comprobar dependencias: quién produce y quién consume cada variable tocada (`05_DATA_DICTIONARY.md §Contratos`) y posición en el orden de Links.
 6. Cambio importante (≥2 sistemas, datos persistentes, orden de Links, formato de guardado) → **plan breve y esperar aprobación**. Cambio pequeño y reversible → hacerlo y explicarlo.
-7. Copia de seguridad del JSON → modificar solo lo necesario.
-8. Validar: nivel 2 de `07_TESTING_PROTOCOL.md` + lista de pruebas de nivel 3.
+7. `git status` limpio (Git es la copia de seguridad) → modificar solo lo necesario.
+8. Validar: `python Herramientas/validar.py` (nivel 2 de `07_TESTING_PROTOCOL.md`) + lista de pruebas de nivel 3.
 9. Actualizar docs afectados (catálogo, diccionario, decisiones, cabecera del externo).
 10. Línea en `CHANGELOG.md`.
 11. Informe conciso (formato abajo).
@@ -26,7 +26,7 @@ Tareas grandes: dividir en fases pequeñas con entrega verificable cada una. No 
 
 ## Reglas de edición del JSON
 - Cerrar GDevelop antes (o avisar): el editor abierto puede sobrescribir los cambios.
-- Copia `MechaCombat.backup-AAAAMMDD-HHMM.json` junto al original (no borrar copias sin permiso).
+- Un commit por tarea. No hacen falta copias `backup-*` nuevas; las antiguas no se borran sin permiso.
 - Editar con script que cargue/escriba JSON (`ensure_ascii=False`, mismo indentado que el original). Nunca reescribir el archivo completo a mano.
 - Usar los tipos internos de instrucción ya presentes en el proyecto o verificados en la referencia oficial (cada acción del wiki indica su "internal type").
 - Mantener `Temporal` igual en `Esc_01` y `Esc_02`.

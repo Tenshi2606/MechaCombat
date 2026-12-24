@@ -17,7 +17,9 @@ _Verificado por inspección estática del JSON el 2026-12-11. Fuente de verdad: 
 4. **Productor único por responsabilidad:** daño (`Core_Dano`), creación de enemigos (`Core_Spawn`), creación de proyectiles (`Core_Disparo`), stats (`Mecha_Estadisticas`), entrada (`Combate_Jugador` G1), flujo de estados (`Sistema_Estados`), tiempo (`Sistema_Estados` G3).
 
 ## 3. Orden de ejecución (contrato)
-**Menu:** `Sistema_UI` → init de escena → `Menu_HangarTienda`, `Opciones_Tactil` → solicitudes de contratos (eventos en la escena) → `Sistema_Estados`, `MotorMenus`, `Sistema_Transiciones`, `Sistema_Guardado`.
+`Herramientas/validar.py` comprueba este orden; si cambia, se actualizan los dos.
+
+**Menu:** `Sistema_UI`, `Mecha_Estadisticas` → init de escena → `Menu_HangarTienda`, `Opciones_Tactil`, `Menu_Titulo` → solicitudes de contratos (eventos en la escena) → `Sistema_Estados`, `MotorMenus`, `Sistema_Transiciones`, `Sistema_Guardado`.
 
 **Esc_01 / Esc_02 (idénticas):**
 ```

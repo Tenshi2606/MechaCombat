@@ -6,7 +6,7 @@ Tres niveles. Todo informe debe decir cuál se hizo. **Claude no puede ejecutar 
 Leer eventos/datos implicados y razonar el flujo. Sirve para detectar rutas mal escritas, contratos rotos, orden de Links.
 
 ## Nivel 2 — Validación estructural (script, sin abrir GDevelop)
-Ejecutar tras cualquier edición del JSON:
+Ejecutar tras cualquier edición del JSON: `python Herramientas/validar.py` cubre los puntos 1, 2, 4, 5, 6 y 7, y parte del 3 (creación, grupos e instancias). El 8 se mira con `git diff --stat` y a mano.
 1. El JSON parsea (`python3 -c "import json;json.load(open('MechaCombat.json',encoding='utf-8'))"`).
 2. Cada Link apunta a un externo existente; el orden de Links de `Esc_01` y `Esc_02` sigue igual a `02_ARCHITECTURE.md §3` (salvo cambio registrado).
 3. Todo objeto referenciado en eventos existe (global, de escena o grupo).
@@ -25,6 +25,22 @@ Ejecutar tras cualquier edición del JSON:
 5. Recibir daño hasta morir → Derrota → Reintentar.
 6. Hangar: cambiar una pieza → entrar en combate → stats/HUD reflejan el cambio.
 7. Tienda: comprar una pieza → cerrar y reabrir la vista previa → la compra persiste.
+
+### Ruta E1-02: fases 3 y 4, y errores sospechados
+Desde `Menu`, con una ranura vacía. Anotar bien o mal en cada paso; si falla, qué se vio.
+
+| # | Paso | Debe pasar |
+|---|---|---|
+| 1 | `CT_01`: tocar Espacio y luego mantenerlo | Impulso corto; al mantener, vuelo recto hacia la mira que gasta energía |
+| 2 | Agotar la energía | Barra roja de sobrecarga y recuperación posterior |
+| 3 | Ganar `CT_01` y `CT_02` (950 CR en total), comprar y equipar la espada láser (500 CR) y usarla en `CT_01` | Embestida y tajo; daña lo que tiene delante |
+| 4 | Ganar `CT_03` | Antes de ganarlo `CT_06` está bloqueado; después se puede jugar |
+| 5 | `CT_06`: disparar al núcleo de Goliat con el generador vivo | Aviso de blindaje; el núcleo no baja |
+| 6 | Destruir el generador y después el núcleo | Núcleo expuesto unos segundos, fase 2 a media vida, victoria y pago |
+| 7 | Con dos enemigos solapados, una sola bala (P1) | *Se espera el fallo:* bajan los dos |
+| 8 | Activar SILENCIO, cerrar, volver a cargar la ranura (P2) | *Se espera el fallo:* el botón dice OFF aunque no suene |
+| 9 | Táctil activado: morir pulsando Pausa a la vez, varios intentos (P4) | Siempre sale Derrota. Si no, anotar |
+| 10 | Disparar a un enemigo pegado a un muro (P5) | La bala cuenta una sola vez |
 
 ### Pruebas de integración por sistema
 | Sistema | Prueba |

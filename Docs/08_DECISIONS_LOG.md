@@ -22,5 +22,5 @@ Las decisiones D-001…D-012 son **anteriores a la Fase 0**: se reconstruyen a p
 | D-016 | 2026-12-11 | 3 ranuras (`Guardado.Ranura`, 0 = ninguna), claves Storage `Ranura_N`; carga al elegir ranura, no al arrancar; Perfil restaurado desde `Guardado.PerfilInicial` (JSON de `ToJSON(Perfil)` tomado una vez) antes de aplicar la ranura. Audio y opciones táctiles van DENTRO de cada ranura | Mínimo cambio sobre el formato v1 sin bump de versión; `JSONToVariableStructure` reconstruye la variable (verificado en GDJS `variable.ts`) | Clave `Opciones` global separada (más eventos de guardado); OPCIONES en el título | Sistema_Guardado, Menu_Titulo, Menu | vigente |
 | D-015 | 2026-12-11 | Grupos `Grp_Enemigos` / `Grp_Unidades` duplicados | Migración a medias detectada | — | Grupos | pendiente (Fase 1.2) |
 
-## Propuestas pendientes de aprobación (2026-12-24)
-D-017 a D-024, con su motivo, en `13_AUDITORIA_Y_PLAN.md` §7. No están vigentes hasta que el usuario las apruebe; entonces se copian a la tabla.
+## D-017 a D-024 (vigentes, aprobadas por el usuario el 2026-12-24)
+Decisión y motivo de cada una en `13_AUDITORIA_Y_PLAN.md` §7. D-020 reemplaza a D-014. D-022: el usuario creó el repositorio y su remoto en GitHub.
