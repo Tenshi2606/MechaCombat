@@ -36,3 +36,15 @@ Decisión y motivo de cada una en `13_AUDITORIA_Y_PLAN.md` §7. D-020 reemplaza 
 | D-030 | 3 kits de reparación por misión (`E`) | El daño recibido no tenía respuesta; es el recurso de Armored Core 6 |
 
 D-015 (grupos duplicados) queda resuelta: solo existe `Grp_Enemigos`.
+
+## D-031 a D-038 (2026-12-24, segunda mejora; misma libertad)
+| ID | Decisión | Motivo |
+|---|---|---|
+| D-031 | La interfaz se dibuja con una librería inmediata (`mcUI`) en vez de objetos por pantalla. Sustituye a D-011 (JS solo para multitáctil) | 10 pantallas con listas, comparaciones y ventanas; con objetos eran cientos de instancias y eventos |
+| D-032 | Opciones fuera de la partida (Storage propio). Reemplaza esa parte de D-016 | Idioma, volumen y teclas son del jugador; así se ven en el título. Las partidas antiguas pasan su volumen la primera vez |
+| D-033 | La traducción repite la ruta del dato y se aplica encima | Añadir un idioma es añadir una rama; nada más cambia |
+| D-034 | Stats en una función de `mcMecha` que usan combate y taller | La comparación del taller no puede mentir; un `Mod_*` nuevo se toca en un sitio |
+| D-035 | Resistencia por puntos: daño × 100 / (100 + puntos) | Nunca llega a inmunidad y suma bien entre piezas |
+| D-036 | Altura como número por unidad y relieve por rectángulos (`Colina`, `Rampa`) | Se coloca y estira en el editor; no exige motor 3D ni otro mapa de colisiones |
+| D-037 | Perfil sigue en versión 1: lo nuevo se añade y falta = valor inicial | Las partidas anteriores cargan sin migración |
+| D-038 | Hangar y Tienda se unen en el Taller; se puede vender al 50 % | Comprar y montar eran dos viajes para una sola decisión |

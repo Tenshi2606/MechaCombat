@@ -3,6 +3,7 @@
 Una línea por cambio relevante, la más reciente arriba. Formato: `AAAA-MM-DD · tipo · descripción · archivos/sistemas · validación (N1/N2/N3)`.
 
 ## Registro
+- 2026-12-24 · juego · Segunda mejora (`Docs/15`): menús nuevos, partidas con resumen, opciones con teclas reasignables, español e inglés, taller con comparación y 42 piezas dibujadas, resistencias, armas de hombro, salto, planeo, colinas y rampas, base con 6 instalaciones, `CT_07`, `CT_08`, `Esc_03`. Eliminados `Opciones_Tactil`, `Opciones_Audio`, `Menu_HangarTienda` y `Menu_Titulo` (sustituidos por `Sistema_Base` y `Menu_Paneles`). Corregido: una misión con más de 8 refuerzos perdía los sobrantes. Partidas anteriores compatibles. · N2 sin errores (13 de 13 roturas detectadas) y ejecución en el motor real; **falta N3 del usuario**
 - 2026-12-24 · juego · Fases 1 a 3 del plan: 10 errores corregidos (P1 a P10), enemigo único por datos (9 tipos), visión y rutas, 3 armas nuevas, daño por tipo, objetivos de misión y oleadas (`CT_04`, `CT_05` nuevas), resultados con rango, kits de reparación, HUD nuevo, sonido con música, efectos y cámara. `MechaCombat.json`, `assets/`, `Herramientas/validar.py`, `Docs/`. · N2 sin errores y ejecución en el motor real con entradas simuladas; **falta N3 del usuario**
 - 2026-12-24 · repo · `.autosave` y copias `backup-*` dejan de estar en Git (siguen en el disco)
 - 2026-12-24 · docs · E1-02: ruta de prueba de fases 3 y 4 en `Docs/07`. **Pendiente de que el usuario la ejecute.**

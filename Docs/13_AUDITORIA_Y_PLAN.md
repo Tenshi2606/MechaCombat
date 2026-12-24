@@ -1,5 +1,7 @@
 # 13 · Auditoría comparativa y plan de evolución (Fase 0)
 
+> El plan vigente es `15_PLAN_MEJORA.md`. Este documento queda como auditoría y motivo de las decisiones D-017 a D-024.
+
 Fecha: 2026-12-24. Estado: **aprobado por el usuario el 2026-12-24**. Las secciones 1 a 5 describen el proyecto en esa fecha.
 
 **Alcance de la evidencia.** Todo sale de leer el JSON (GDevelop 5.6 build 288) y los documentos, más scripts de solo lectura. Nada se ha ejecutado en GDevelop. Cada problema indica su nivel: **[L]** leído en los eventos, **[H]** hipótesis que hay que reproducir en el motor.

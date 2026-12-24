@@ -1,13 +1,13 @@
 # 02 — Arquitectura real
 
-_Actualizado el 2026-12-24 (evolución integral, fases 1 a 3)._ _Verificado por inspección estática del JSON el 2026-12-11. Fuente de verdad: `MechaCombat.json`._
+_Actualizado el 2026-12-24 (segunda mejora: menús, taller, alturas, base, idiomas; ver `15`)._ _Verificado por inspección estática del JSON el 2026-12-11. Fuente de verdad: `MechaCombat.json`._
 
 ## 1. Piezas del proyecto
-- **Escenas:** `Menu` (primera escena), `Esc_01` (1600×1200, 16 obstáculos, 8 enemigos colocados; desde el 2026-12-24, 35 obstáculos), `Esc_02` (1280×1000, 32 obstáculos, 3 `PuntoSpawn`, 7 enemigos). Capas en las tres: base, `UI`, `Transicion`.
-- **Diseños externos (external layouts):** `UI_HUD_Combate` (15 objetos HUD), `UI_Menu_Principal` (fondo, título, subtítulo). Los carga `Sistema_UI` según `ConfigGame.UI.Layouts`.
-- **Eventos externos:** 30 (29 lógicos + `00_LEEME_Arquitectura`, solo documentación, no enlazado).
-- **Objetos:** 34 globales + 3 de escena en `Menu`. Sin comportamientos (behaviors) asignados. Sin extensiones de funciones (`eventsFunctionsExtensions` vacío).
-- **JavaScript:** 4 bloques: `Controles_Tactiles` G2 (multitáctil), `Sistema_Navegacion`, `Sistema_Efectos` y `Sistema_Sonido`. Ver `14_LIBRERIAS.md`.
+- **Escenas:** `Menu` (primera escena), `Esc_01` (1600×1200, 16 obstáculos, 8 enemigos colocados; desde el 2026-12-24, 35 obstáculos), `Esc_02` (1280×1000, 32 obstáculos, 3 `PuntoSpawn`, 7 enemigos), `Esc_03` (1700×1300, mesetas de 34 y 68 con rampas, sin enemigos colocados). Capas en todas: base, `UI`, `Transicion`.
+- **Diseños externos (external layouts):** `UI_HUD_Combate` (`RelievePintor`, `SombraPintor`), `UI_Menu_Principal` (fondo). La interfaz no tiene instancias: la dibuja `mcUI`. Los carga `Sistema_UI` según `ConfigGame.UI.Layouts`.
+- **Eventos externos:** 29 (28 lógicos + `00_LEEME_Arquitectura`, solo documentación, no enlazado).
+- **Objetos:** 25 globales + 1 de escena en `Menu`. Sin comportamientos (behaviors) asignados. Sin extensiones de funciones (`eventsFunctionsExtensions` vacío).
+- **JavaScript:** librerías `mc*` y el bloque multitáctil de `Controles_Tactiles`. Ver `14_LIBRERIAS.md`.
 - **Recursos:** todos presentes en `assets/`.
 
 ## 2. Patrón general
@@ -19,23 +19,25 @@ _Actualizado el 2026-12-24 (evolución integral, fases 1 a 3)._ _Verificado por 
 ## 3. Orden de ejecución (contrato)
 `Herramientas/validar.py` comprueba este orden; si cambia, se actualizan los dos.
 
-**Menu:** `Sistema_UI`, `Mecha_Estadisticas` → init de escena → `Menu_HangarTienda`, `Opciones_Tactil`, `Opciones_Audio`, `Menu_Titulo` → solicitudes de contratos (eventos en la escena) → `Sistema_Estados`, `MotorMenus`, `Sistema_Transiciones`, `Sistema_Guardado`, `Sistema_Sonido`.
+**Menu:** `Sistema_UI`, `Sistema_Base`, `Mecha_Estadisticas` → init de escena → solicitudes de contratos (eventos en la escena) → `Sistema_Estados`, `MotorMenus`, `Sistema_Transiciones`, `Sistema_Guardado`, `Sistema_Sonido`.
 
-**Esc_01 / Esc_02 (idénticas):**
+**Mapas (idénticos):**
 ```
-1  Sistema_UI, Mecha_Estadisticas
+1  Sistema_UI, Sistema_Base, Mecha_Estadisticas
 2  Escenario_Base
-3  Opciones_Tactil, Opciones_Audio
+3  (libre)
 4  Controles_Tactiles → Sistema_Estados → Combate_Jugador → Combate_Armas
    → Sistema_Navegacion → Core_Enemigos
-   → Core_Disparo → Core_Proyectiles → Core_Dano → Combate_Jefe
+   → Core_Disparo → Sistema_Alturas → Core_Proyectiles → Core_Dano → Combate_Jefe
    → Sistema_Efectos → Sistema_Camara → Core_Animacion
-   → Combate_LockOn → MotorMenus → UI_HUD → Sistema_Transiciones → Sistema_Guardado
+   → Combate_LockOn → UI_HUD → MotorMenus → Sistema_Transiciones → Sistema_Guardado
    → Combate_Misiones → Sistema_Encuentros → Core_Spawn (último que cambia el juego) → Sistema_Sonido
 ```
 Reglas derivadas (verificadas en cabeceras y eventos):
-- `Sistema_UI` primero (crea HUD antes de que nadie lo use).
-- `Opciones_Tactil` y `Controles_Tactiles` antes de `Sistema_Estados` (publican solicitudes que este consume).
+- `Sistema_UI` primero (crea los pintores) y `Sistema_Base` después (define las librerías que usan todos).
+- `Sistema_Alturas` entre `Core_Disparo` y `Core_Proyectiles`: da altura a la bala recién creada antes de que impacte.
+- `UI_HUD` define el HUD y `MotorMenus` presenta: menú o HUD, uno por fotograma.
+- `Controles_Tactiles` antes de `Sistema_Estados` (publican solicitudes que este consume).
 - Atacantes (`Combate_Armas`, `Core_Enemigos`) → `Core_Disparo` (crea proyectiles) → `Core_Proyectiles` (mueve/impacta, encola daño) → `Core_Dano` (aplica). Daño y animación después de los atacantes.
 - `Sistema_Navegacion` antes de `Core_Enemigos` (publica `Percepcion`). `Sistema_Efectos` antes de `Sistema_Camara` (publica la sacudida). `Sistema_Sonido` al final (recoge las peticiones del fotograma).
 - `Sistema_Encuentros` antes de `Core_Spawn`; `Core_Spawn` último para crear en el mismo fotograma lo pedido.
@@ -59,14 +61,16 @@ Reglas derivadas (verificadas en cabeceras y eventos):
 | `Guardado` | global | ejecución | Estado del sistema de guardado |
 | `Escenario` | global | ejecución | Paso de contexto Menú→mapa y transiciones |
 | `Temporal` | **escena** | se reinicia al entrar en la escena | Estado de sesión/combate y buses |
-| `Hangar`, `Contratos`, `Tienda` | escena (`Menu`) | escena | Variables de trabajo del menú |
+| `Opciones` | global | **persistente** (Storage aparte) | Idioma, vídeo, sonido y teclas |
+| `Idiomas` | global | ejecución | Traducciones |
+| `Contratos` | escena (`Menu`) | escena | Variables de trabajo del menú |
 Detalle → `05_DATA_DICTIONARY.md`.
 
 ## 6. Separación de responsabilidades (resumen)
 Ver tabla completa en `04_SYSTEMS_CATALOG.md`. Lo que **no** debe hacerse fuera de su dueño: restar integridad, crear enemigos, crear proyectiles, calcular stats, leer input, cambiar `MenuEstado`, cambiar de escena, escribir Storage.
 
 ## 7. Riesgos de acoplamiento y discrepancias detectadas
-1. **`Temporal` declarado dos veces** (en `Esc_01` y `Esc_02`, hoy idénticos; `Menu` tiene una versión reducida). Cada escena nueva debe copiarlo; si divergen, un sistema puede leer rutas que no existen. Riesgo medio.
+1. **`Temporal` declarado en cada mapa** (hoy idénticos, lo comprueba el validador; `Menu` tiene una versión reducida). Cada escena nueva debe copiarlo; si divergen, un sistema puede leer rutas que no existen. Riesgo medio.
 2. **[resuelto 2026-12-24]** **`Grp_Unidades` y `Grp_Enemigos` tienen exactamente los mismos 9 objetos.** La migración a `Grp_Unidades` está a medias: la usan `Combate_Jugador`, `UI_HUD`, `Combate_LockOn`, `Core_Dano`, `Core_Animacion`, `Core_Proyectiles`; siguen con `Grp_Enemigos` `Core_Enemigos`, `UI_HUD`, `Combate_Jefe`, `Core_Spawn`, `Sistema_Encuentros`. Un objeto añadido a solo uno de los dos grupos se comportará a medias. `Grp_Combatientes` (incluye `Jugador_Mecha`) solo la usa `Core_Animacion`.
 3. **[resuelto 2026-12-24]** **`Enemigo_Base`** (plantilla) no pertenece a ningún grupo; comentarios de `Combate_Jefe` (G1 y G7) dicen que las piezas se crean "como Enemigo_Base" y que la victoria cuenta "0 Enemigo_Base": **obsoleto**, el código crea `Boss_Nucleo/CanonIzq/CanonDer` y cuenta `Grp_Unidades`.
 4. **Datos duplicados de jefe:** `Datos.Jefes.Jefe_Prueba` tiene `Fase1`, `Fase2`, `UmbralFase2` **y** `Fases{1,2}`; `Boss_Canon*` tienen `Fase2` y `Fases.2`. Los eventos solo leen `Fases[...]`. Los campos viejos son redundantes y pueden contradecirse al balancear.

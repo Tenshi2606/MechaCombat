@@ -1,11 +1,26 @@
 # 14 · Librerías JavaScript
 
-Viven en un evento JavaScript de su externo. Cada una se registra en `runtimeScene.getGame()` con `version` y no depende de las otras. Si una falla, se corrige en su externo; ningún evento llama a sus funciones, solo leen y escriben variables.
+Viven en eventos JavaScript de su externo y se registran en `runtimeScene.getGame()` con `version`. Se crean una vez; no guardan progreso. El estado del juego sigue en variables.
 
-| Librería | Externo | Lee | Escribe | Contrato |
-|---|---|---|---|---|
-| `mcNav` | `Sistema_Navegacion` | `Obstaculo`, `Jugador_Mecha`, `Temporal.Escenario`, `Comportamiento.DistDeteccion` | `Percepcion.{Visible, Alerta, AnguloNav}` de `Enemigo` y `Boss_Pieza` | Rejilla de 32 px con distancias desde el jugador; se recalcula al cambiar este de celda, como mucho cada 0,2 s. El coste casi no depende del número de enemigos. Los obstáculos se leen de nuevo si cambia su cantidad, no si se mueven |
-| `mcFx` | `Sistema_Efectos` | objetos vivos, `Datos.Efectos`, `Datos.Proyectiles` | dibuja en `FxPintor`; `Temporal.Camara.Sacudida` | Solo observa. Máximo 350 partículas |
-| `mcSonido` | `Sistema_Sonido` | `Temporal.Sonido`, `Datos.Sonidos`, `Datos.Musica`, `Perfil.Audio` | pone a 0 cada petición atendida | Peticiones iguales en un fotograma suenan una vez; `MinEntre` limita la repetición. Música en el canal 1 |
+**Dependencias (solo hacia arriba, sin ciclos):** `mcBase` ← `mcIdioma`, `mcOpciones`, `mcUI`, `mcMecha`, `mcAlturas` ← `mcMenu`, `mcHud`, `mcNav`. `mcFx` y `mcSonido` no dependen de nadie.
 
-El bloque de `Controles_Tactiles` (multitáctil) no es una librería: solo publica `Temporal.Tactil`.
+| Librería | Externo | Responsabilidad | Escribe |
+|---|---|---|---|
+| `mcBase` | `Sistema_Base` | Leer variables (`v`, `t`, `num`, `txt`), datos en caché (`leer`), textos (`T("Clave", ...)`), `suena` | nada |
+| `mcIdioma` | `Sistema_Base` | Cambiar de idioma: aplica `Idiomas.Traducciones[cod]` sobre `Textos`, `Datos` y `ConfigGame` | textos visibles |
+| `mcOpciones` | `Sistema_Base` | Cargar, cambiar, aplicar y guardar `Opciones` (Storage `MechaCombat/Opciones`) | `Opciones` |
+| `mcUI` | `Sistema_Base` | Dibujo inmediato: `caja`, `rect`, `barra`, `texto`… sobre `PintorUI`, `TextoUI`, `TituloUI` | nada |
+| `mcAlturas` | `Sistema_Base` (paso en `Sistema_Alturas`) | Relieve, salto, planeo, gravedad, altura de balas | `Altura.*` |
+| `mcMecha` | `Mecha_Estadisticas` | Estadísticas (combate y comparador usan la misma función) y dibujo por piezas | `Temporal.Mecha.Stats` |
+| `mcMenu` | `MotorMenus` | Navegación, foco, ventanas, confirmaciones | `Flujo.MenuEstado`, `Flujo.Solicitud` |
+| paneles | `Menu_Paneles` | Pantallas con contenido propio | `Perfil` (compra, montaje, base) |
+| `mcHud` | `UI_HUD` | HUD de combate; solo lee | nada |
+| `mcNav` | `Sistema_Navegacion` | Visión, alerta y rutas, también en altura | `Percepcion.*` |
+| `mcFx` | `Sistema_Efectos` | Partículas, estelas, polvo; máximo 350 | `Temporal.Camara.Sacudida` |
+| `mcSonido` | `Sistema_Sonido` | Único que reproduce audio | pone a 0 lo pedido |
+
+## Reglas
+- Un evento JS nuevo empieza por `const game = runtimeScene.getGame();`.
+- `mcBase.leer(ruta)` es una copia en caché: solo para datos que no cambian en partida (`Datos`, `ConfigGame`, `MenuData`, `Textos`). Para `Perfil` y `Temporal`, `v()` y `t()`.
+- Al cambiar la forma de una librería, sube su `version`.
+- El bloque de `Controles_Tactiles` no es una librería: solo publica `Temporal.Tactil`.
