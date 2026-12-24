@@ -1,5 +1,7 @@
 # 15 · Plan de mejora: juego completo (2026-12-24)
 
+**Aplicado. El plan vigente es `16_PLAN_COMBATE_AEREO.md`.**
+
 Segundo plan, sobre `13`. Objetivo: que se vea y se juegue como un juego terminado, con Lost Signal como referencia de estructura (menú, opciones, base) sin copiar su código ni su identidad.
 
 "Sistema para base" se interpretó de las dos formas: una **base de operaciones** que se mejora entre misiones y una **librería común** (`mcBase`) sobre la que se apoyan las demás.
@@ -12,7 +14,7 @@ Segundo plan, sobre `13`. Objetivo: que se vea y se juegue como un juego termina
 | Opciones | General, Vídeo, Sonido y Controles (teclas reasignables); son del juego, no de la partida | `ConfigGame.Opciones` |
 | Idiomas | Español e inglés completos; cambia al momento | `Idiomas` |
 | Mecha | 10 anclajes (2 de hombro opcionales), 42 piezas con dibujo propio, comparación antes de comprar, venta, pintura | `Datos.Componentes`, `ConfigGame.Mecha` |
-| Resistencias | Cinética, explosiva, energía y cuerpo a cuerpo, en piezas y enemigos | `Mod_Res_*`, `ConfigGame.Dano` |
+| Resistencias | Cinética, explosiva, energía y cuerpo a cuerpo, en piezas y enemigos | `Res`, `ConfigGame.Dano` |
 | Alturas | Salto, planeo, colinas, rampas, pisos, enemigos que saltan y drones que vuelan; las balas chocan con el terreno | objetos `Colina` y `Rampa`, `ConfigGame.Alturas` |
 | Base | 6 instalaciones que se pagan con Aleaciones y Datos | `Datos.Instalaciones` |
 | Contenido | `CT_07` y `CT_08`, mapa `Esc_03`, enemigos `Dron` y `Rival` | `Datos` |

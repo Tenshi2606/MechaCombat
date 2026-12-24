@@ -2,7 +2,7 @@
 
 Viven en eventos JavaScript de su externo y se registran en `runtimeScene.getGame()` con `version`. Se crean una vez; no guardan progreso. El estado del juego sigue en variables.
 
-**Dependencias (solo hacia arriba, sin ciclos):** `mcBase` ← `mcIdioma`, `mcOpciones`, `mcUI`, `mcMecha`, `mcAlturas` ← `mcMenu`, `mcHud`, `mcNav`. `mcFx` y `mcSonido` no dependen de nadie.
+**Dependencias (solo hacia arriba, sin ciclos):** `mcBase` ← `mcIdioma`, `mcOpciones`, `mcUI`, `mcMecha`, `mcAlturas` ← `mcMenu`, `mcHud`, `mcNav`, `mcRelieve`, `mcCamara`, `mcLuz`. `mcFx` y `mcSonido` no dependen de nadie.
 
 | Librería | Externo | Responsabilidad | Escribe |
 |---|---|---|---|
@@ -10,7 +10,10 @@ Viven en eventos JavaScript de su externo y se registran en `runtimeScene.getGam
 | `mcIdioma` | `Sistema_Base` | Cambiar de idioma: aplica `Idiomas.Traducciones[cod]` sobre `Textos`, `Datos` y `ConfigGame` | textos visibles |
 | `mcOpciones` | `Sistema_Base` | Cargar, cambiar, aplicar y guardar `Opciones` (Storage `MechaCombat/Opciones`) | `Opciones` |
 | `mcUI` | `Sistema_Base` | Dibujo inmediato: `caja`, `rect`, `barra`, `texto`… sobre `PintorUI`, `TextoUI`, `TituloUI` | nada |
-| `mcAlturas` | `Sistema_Base` (paso en `Sistema_Alturas`) | Relieve, salto, planeo, gravedad, altura de balas | `Altura.*` |
+| `mcAlturas` | `Sistema_Base` (paso en `Sistema_Alturas`) | Terreno por niveles en rejilla, paredes, puentes, salto, vuelo, gravedad, altura de balas | `Altura.*`, posición al chocar |
+| `mcRelieve` | `Sistema_Base` | Dibuja suelo, terreno y sombras del sol con los colores del bioma, una vez por mapa | nada |
+| `mcCamara` | `Sistema_Camara` | Seguimiento, encuadre, zoom y golpes con vuelta suave | cámara |
+| `mcLuz` | `Sistema_Luz` | Ambiente, faro y halos con altura; máximo 44 a la vez | capa `Luz` |
 | `mcMecha` | `Mecha_Estadisticas` | Estadísticas (combate y comparador usan la misma función) y dibujo por piezas | `Temporal.Mecha.Stats` |
 | `mcMenu` | `MotorMenus` | Navegación, foco, ventanas, confirmaciones | `Flujo.MenuEstado`, `Flujo.Solicitud` |
 | paneles | `Menu_Paneles` | Pantallas con contenido propio | `Perfil` (compra, montaje, base) |

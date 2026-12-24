@@ -11,7 +11,7 @@ PROYECTO = os.path.join(RAIZ, "MechaCombat.json")
 # Contrato de orden: Docs/02_ARCHITECTURE.md §3. Cambiarlo exige una decisión en Docs/08.
 MAPA = """Sistema_UI Sistema_Base Mecha_Estadisticas Escenario_Base
 Controles_Tactiles Sistema_Estados Combate_Jugador Combate_Armas Sistema_Navegacion Core_Enemigos Core_Disparo
-Sistema_Alturas Core_Proyectiles Core_Dano Combate_Jefe Sistema_Efectos Sistema_Camara Core_Animacion Combate_LockOn UI_HUD MotorMenus Sistema_Transiciones Sistema_Guardado Combate_Misiones Sistema_Encuentros
+Sistema_Alturas Core_Proyectiles Core_Dano Combate_Jefe Sistema_Efectos Sistema_Camara Sistema_Luz Core_Animacion Combate_LockOn UI_HUD MotorMenus Sistema_Transiciones Sistema_Guardado Combate_Misiones Sistema_Encuentros
 Core_Spawn Sistema_Sonido""".split()
 MENU = """Sistema_UI Sistema_Base Mecha_Estadisticas
 Sistema_Estados MotorMenus Sistema_Transiciones Sistema_Guardado Sistema_Sonido""".split()
@@ -59,17 +59,8 @@ def validar(p, raiz=RAIZ):
     for nombre, x in [(x["name"], x) for x in p["externalEvents"]] + list(escenas.items()):
         for t in enlaces(x["events"]):
             exige(t in externos, f"{nombre}: el Link apunta a '{t}', que no existe")
-    mapas = [d["Escena"] for d in datos["Escenarios"].values()]
-    for i, d in datos["Escenarios"].items():
-        exige(d["Escena"] in escenas, f"Datos.Escenarios.{i}: la escena '{d['Escena']}' no existe")
-    mapas = [m for m in mapas if m in escenas]
-    for nombre, orden in [("Menu", MENU)] + [(m, MAPA) for m in mapas]:
+    for nombre, orden in (("Menu", MENU), ("Combate", MAPA)):
         exige(enlaces(escenas[nombre]["events"]) == orden, f"{nombre}: el orden de Links no es el del contrato (Docs/02 §3)")
-
-    # Temporal idéntica en todos los mapas
-    temporal = {m: next((valor(v) for v in escenas[m]["variables"] if v["name"] == "Temporal"), None) for m in mapas}
-    for m in mapas:
-        exige(temporal[m] is not None and temporal[m] == temporal[mapas[0]], f"{m}: 'Temporal' no coincide con la de {mapas[0]}")
 
     # Recursos: archivos en disco, imágenes y sonidos usados
     recursos = {r["name"]: r["file"] for r in p["resources"]["resources"]}
@@ -115,6 +106,25 @@ def validar(p, raiz=RAIZ):
         ref(donde, tipo, "Enemigos")
         exige(tipo in animaciones["Enemigo"], f"{donde}: el objeto Enemigo no tiene la animación '{tipo}'")
 
+    # Mapas: diseño externo, bioma y terreno
+    externos_mapa, terreno, cuerpo = {l["name"]: l for l in p["externalLayouts"]}, datos["Terreno"], g["ConfigGame"]["Alturas"]["Cuerpo"]
+    for n in terreno:
+        exige(n in objetos, f"Datos.Terreno.{n}: el objeto no existe")
+    for i, d in datos["Escenarios"].items():
+        ref(f"Escenarios.{i}.Bioma", d["Bioma"], "Biomas")
+        mapa = externos_mapa.get(d["Mapa"])
+        exige(mapa, f"Escenarios.{i}: el diseño externo '{d['Mapa']}' no existe")
+        for x in mapa["instances"] if mapa else []:
+            donde = f"{d['Mapa']}: {x['name']} en {x['x']:.0f},{x['y']:.0f}"
+            exige(0 <= x["x"] <= d["Ancho"] and 0 <= x["y"] <= d["Alto"], f"{donde}: fuera del mapa")
+            if x["name"] not in terreno:
+                continue
+            v = {k["name"]: valor(k) for k in next(o for o in p["objects"] if o["name"] == x["name"])["variables"] + x["initialVariables"]}
+            exige(v.get("Nivel", 0) > v.get("Desde", 0), f"{donde}: Nivel debe ser mayor que 0 y que Desde")
+            exige("Hacia" not in v or v["Hacia"] in ("N", "S", "E", "O"), f"{donde}: Hacia debe ser N, S, E u O")
+            grosor = terreno[x["name"]].get("Grosor", 0)
+            exige(not grosor or v["Nivel"] - grosor >= cuerpo, f"{donde}: un mecha no cabe por debajo (Nivel mínimo {cuerpo + grosor})")
+
     ranuras = g["ConfigGame"]["Mecha"]["Slots"]
     for i, a in datos["Armas"].items():
         ref(f"Armas.{i}.Proyectil", a["Proyectil"], "Proyectiles", vacio=a.get("Clase") == "Melee")
@@ -123,10 +133,11 @@ def validar(p, raiz=RAIZ):
         exige(b["Sonido"] in datos["Sonidos"], f"Proyectiles.{i}: '{b['Sonido']}' no existe en Datos.Sonidos")
         exige(b["TipoDano"] in g["ConfigGame"]["Dano"]["Tipos"], f"Proyectiles.{i}: tipo de daño '{b['TipoDano']}' desconocido")
     for i, e in datos["Enemigos"].items():
-        ref(f"Enemigos.{i}.Proyectil", e["Proyectil"], "Proyectiles", vacio=e["AtaqueTipo"] not in ("Disparo", "Rafaga"))
+        ref(f"Enemigos.{i}.Proyectil", e["Ataque"]["Proyectil"], "Proyectiles", vacio=e["Ataque"]["Tipo"] not in ("Disparo", "Rafaga"))
         for ranura, c in e.get("Equipo", {}).items():
             exige(datos["Componentes"].get(c, {}).get("Tipo") == ranuras.get(ranura, "?"), f"Enemigos.{i}.Equipo.{ranura}: '{c}' no encaja")
-        exige(e["Animacion"] in animaciones["Enemigo"] | animaciones["Boss_Pieza"], f"Enemigos.{i}: no existe la animación '{e['Animacion']}'")
+        dibujo = e["Configuracion"]["Animacion"]
+        exige(dibujo in animaciones["Enemigo"] | animaciones["Boss_Pieza"], f"Enemigos.{i}: no existe la animación '{dibujo}'")
     for i, c in datos["Componentes"].items():
         exige(c["Tipo"] in ranuras.values(), f"Componentes.{i}: el tipo '{c['Tipo']}' no encaja en ninguna ranura")
         exige(i in perfil["Inventario"]["Componentes"], f"Componentes.{i}: falta en Perfil.Inventario")
@@ -145,12 +156,12 @@ def validar(p, raiz=RAIZ):
         for e in m.get("Encuentros", {}):
             ref(f"Misiones.{i}.Encuentros", e, "Encuentros")
         exige(len(m["Refuerzos"]) <= g["ConfigGame"]["Spawn"]["MaxPorFuente"], f"Misiones.{i}: demasiados Refuerzos, los que sobran no aparecen (usa Encuentros)")
-        exige(i.startswith("PRUEBA_") or i in g["MenuData"]["Contratos"]["Lista"], f"Misiones.{i}: no está en MenuData.Contratos.Lista")
+        exige(i in g["MenuData"]["Contratos"]["Lista"], f"Misiones.{i}: no está en MenuData.Contratos.Lista")
         for k, r in m["Refuerzos"].items():
             enemigo(f"Misiones.{i}.Refuerzos.{k}", r["Tipo"])
+            zona = datos["Escenarios"].get(m["Escenario"], {"Ancho": 1e9, "Alto": 1e9})
+            exige(0 <= r["X"] <= zona["Ancho"] and 0 <= r["Y"] <= zona["Alto"], f"Misiones.{i}.Refuerzos.{k}: fuera del mapa")
     for i, e in datos["Encuentros"].items():
-        if i.startswith("Prueba_Fallo"):  # rotos a propósito: prueban que el juego los rechaza
-            continue
         if e["Activacion"] == "Dependencia":
             ref(f"Encuentros.{i}.Requiere", e["Requiere"], "Encuentros")
         for k, n in e["Enemigos"].items():
@@ -219,19 +230,23 @@ def autotest(p):
         return next(l for l in q["layouts"] if l["name"] == n)
 
     def links(q):
-        return [e for e in eventos(escena(q, "Esc_01")["events"]) if e["type"].endswith("::Link")]
+        return [e for e in eventos(escena(q, "Combate")["events"]) if e["type"].endswith("::Link")]
 
     def intercambia(q):
         a, b = links(q)[-2:]
         a["target"], b["target"] = b["target"], a["target"]
 
-    def temporal(q):
-        next(v for v in escena(q, "Esc_02")["variables"] if v["name"] == "Temporal")["children"].pop()
+    def puente(q):
+        x = next(i for l in q["externalLayouts"] for i in l["instances"] if i["name"] == "Plataforma")
+        x["initialVariables"] = [{"name": "Nivel", "type": "number", "value": 20}]
 
     casos = [
         ("Link roto", lambda q: links(q)[-1].update(target="Core_Spwn"), "que no existe"),
         ("orden de Links", intercambia, "orden de Links"),
-        ("Temporal distinta", temporal, "'Temporal' no coincide"),
+        ("mapa inexistente", lambda q: var(q, "Datos", "Escenarios", "Esc_04", "Mapa").update(value="Mapa_99"), "'Mapa_99' no existe"),
+        ("bioma inexistente", lambda q: var(q, "Datos", "Escenarios", "Esc_03", "Bioma").update(value="Lunar"), "'Lunar' no existe"),
+        ("puente demasiado bajo", puente, "no cabe por debajo"),
+        ("refuerzo fuera del mapa", lambda q: var(q, "Datos", "Misiones", "CT_02", "Refuerzos", "R1", "X").update(value=9999), "fuera del mapa"),
         ("recurso sin archivo", lambda q: q["resources"]["resources"][0].update(file="assets/no_existe.png"), "falta el archivo"),
         ("arma inexistente", lambda q: var(q, "Datos", "Componentes", "ARM_RIFLE_01", "Arma").update(value="RIFLE_99"), "'RIFLE_99' no existe"),
         ("jefe inexistente", lambda q: var(q, "Datos", "Misiones", "CT_06", "Jefe").update(value="Jefe_X"), "'Jefe_X' no existe"),

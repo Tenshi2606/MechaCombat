@@ -48,3 +48,15 @@ D-015 (grupos duplicados) queda resuelta: solo existe `Grp_Enemigos`.
 | D-036 | Altura como número por unidad y relieve por rectángulos (`Colina`, `Rampa`) | Se coloca y estira en el editor; no exige motor 3D ni otro mapa de colisiones |
 | D-037 | Perfil sigue en versión 1: lo nuevo se añade y falta = valor inicial | Las partidas anteriores cargan sin migración |
 | D-038 | Hangar y Tienda se unen en el Taller; se puede vender al 50 % | Comprar y montar eran dos viajes para una sola decisión |
+
+## D-039 a D-046 (2026-12-24, tercera mejora; misma libertad)
+| ID | Decisión | Motivo |
+|---|---|---|
+| D-039 | Una sola escena `Combate`; cada mapa es un diseño externo | `Temporal` y los Links estaban repetidos en cada escena; un mapa nuevo ya no toca eventos |
+| D-040 | `Mod_*` pasa a `Mod{}` y `Res{}`, y `Datos.Enemigos` se agrupa en ramas iguales a las del objeto | El inicio del enemigo copia ramas enteras: un campo nuevo no exige eventos |
+| D-041 | `Perfil.Progreso` no se divide | Rompería las partidas guardadas a cambio de orden interno |
+| D-042 | El vuelo sustituye al planeo: pulsar en el aire vuela, soltar mantiene la altura, toque corto cae | Un solo botón, sirve en móvil |
+| D-043 | Todo el terreno es una lista de zonas con `Nivel`; se retiran las colisiones de `Obstaculo` por eventos | Una única regla para andar, volar, balas y rutas; una caja baja se puede saltar |
+| D-044 | La agilidad sale de la capacidad de carga que sobra | Montar ligero ya cuesta blindaje y daño; no hace falta otra estadística que equilibrar |
+| D-045 | Las luces no proyectan sombra; un tejado tapa la luz de lo que está más abajo | Las sombras por luz cuestan mucho en móvil y con vista cenital apenas se notan |
+| D-046 | El movimiento de cámara tiene su propia opción, de 0 a 100 | El zoom y los golpes marean a parte de los jugadores |
